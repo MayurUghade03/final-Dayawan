@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="footer-dark pt-5">
       <div className="container pb-4">
         <div className="row g-4">
-          <div className="col-lg-5">
+          <div className="col-12 col-lg-5">
             <div className="d-flex align-items-center gap-3 mb-3">
               <span className="brand-mark">
                 <i className="bi bi-houses-fill"></i>
@@ -31,7 +31,7 @@ export function Footer() {
               <li><Link to="/contact">{t("nav_contact")}</Link></li>
             </ul>
           </div>
-          <div className="col-6 col-lg-4">
+          <div className="col-12 col-md-6 col-lg-4">
             <h3 className="h6 fw-bold text-white mb-3">{t("nav_contact")}</h3>
             <ul className="list-unstyled d-grid gap-2 small text-white-50">
               <li><i className="bi bi-telephone me-2"></i>+91 72649 53363</li>
