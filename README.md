@@ -1,70 +1,149 @@
 # Dayawan Village Connect
 
-A simple village service portal where people can:
-- Create an account
-- Apply for services
-- Track application status with a tracking code
-- See their submitted requests in a dashboard
-- Let admins update request status
+Dayawan Village Connect is a web portal that helps villagers find village services, submit applications, upload documents, track applications, and let administrators manage users and status updates.
 
-This guide is written for **non-technical users** and first-time setup.
+## Technology stack
 
----
+| Area | Technology |
+|---|---|
+| User interface | React 18 |
+| Frontend language | JavaScript (JSX) |
+| Styling | Bootstrap 5 |
+| Icons | Bootstrap Icons |
+| Routing | React Router |
+| Build tool | Vite |
+| Backend and database | Supabase |
+| Database | PostgreSQL |
+| Authentication | Supabase Auth |
+| File storage | Supabase Storage |
+| Forms and validation | React Hook Form and Zod |
+| Testing | Vitest |
+| Package manager | npm |
+| Hosting | Netlify |
 
-## 1) What you need before starting
+## How the project works
 
-1. A computer with internet
-2. A Supabase account (free tier is enough to start)
-3. Node.js (version 20 or later)
-4. A code editor (VS Code recommended)
-
----
-
-## 2) Download and install
-
-Open terminal inside the project folder and run:
-
-```bash
-npm ci
+```text
+Browser
+  -> React pages and components
+  -> Context providers (authentication, services, applications, theme)
+  -> Supabase client
+  -> Supabase Auth / PostgreSQL / Storage
 ```
 
-This installs all required frontend packages.
+The frontend never needs a separate Node.js backend server. React calls Supabase directly. Supabase handles login, data storage, file storage, and access rules.
 
----
+## Main application flow
 
-## 3) Create backend (Supabase) in 10 steps
+1. A visitor opens the home page.
+2. The visitor registers or logs in.
+3. Supabase authenticates the user and creates or loads a user profile.
+4. The user opens the services page and chooses a service.
+5. The application form is generated from the service's database form schema.
+6. The user submits details, required documents, and payment information.
+7. Supabase creates an application and generates a tracking code such as `DYW-1201`.
+8. The user checks progress on the tracking or dashboard page.
+9. An administrator reviews applications, documents, users, and payments.
+10. The administrator updates the application status.
+11. The citizen can see the updated status.
 
-1. Go to [https://supabase.com](https://supabase.com) and create a new project.
-2. Wait until the project is ready.
-3. In Supabase dashboard, open **SQL Editor**.
-4. Open this file from your project:
-   - `supabase/schema.sql`
-5. Copy all SQL from that file.
-6. Paste into Supabase SQL Editor.
-7. Click **Run**.
-8. In Supabase, open **Project Settings → API**.
-9. Copy:
-   - Project URL
-   - `anon` public key
-10. Keep these two values ready for next step.
+## Important folders
 
-This SQL creates:
-- `services` table (admin-manageable service catalog + dynamic form schema)
-- `service_applications` table (status, submitted document metadata, payment metadata)
-- `user_profiles` table (editable user details, role assignment, suspension control)
-- Supabase Storage bucket `application-documents` for uploaded files
-- automatic tracking code generation (`DYW-1201`, `DYW-1202`, …)
-- security policies (role-aware access, admin restrictions, suspended-user blocking)
-- a bootstrap admin user:
-  - email: `admin@dayawan.local`
-  - password: `Admin@123` (change immediately in production)
+| Path | Purpose |
+|---|---|
+| `src/main.jsx` | Starts React and loads Bootstrap, Bootstrap Icons, and global styles |
+| `src/App.jsx` | Defines providers and application routes |
+| `src/pages/` | Full pages shown for each route |
+| `src/components/` | Shared Header, Footer, logo, status, and UI components |
+| `src/components/sections/` | Home-page sections such as Hero, Services, and Contact |
+| `src/contexts/` | Shared state for auth, applications, services, language, and themes |
+| `src/i18n/` | English, Marathi, and Hindi translations |
+| `src/lib/` | Supabase client and common utility functions |
+| `src/theme/` | Theme tokens and theme definitions |
+| `src/test/` | Automated test setup and tests |
+| `supabase/schema.sql` | Database tables, permissions, storage rules, and initial data |
+| `public/` | Images and static public files |
+| `README.md` | Project setup and architecture documentation |
 
----
+## Main files and responsibilities
 
-## 4) Connect app with backend
+### Application setup
 
-1. In the project root, create a file named `.env`.
-2. Copy values from `.env.example` and fill them:
+- `src/main.jsx` mounts the React application in the HTML root.
+- `src/App.jsx` connects providers and defines routes.
+- `vite.config.js` configures Vite and the `@` import alias.
+- `netlify.toml` configures production build and React route redirects.
+
+### Pages
+
+- `src/pages/Index.jsx` — home page.
+- `src/pages/ServicesPage.jsx` — lists all available services.
+- `src/pages/ServiceDetailPage.jsx` — shows one service and its application form.
+- `src/pages/TrackPage.jsx` — finds an application using a tracking code.
+- `src/pages/DashboardPage.jsx` — citizen applications and status.
+- `src/pages/AdminPage.jsx` — service, application, payment, and user management.
+- `src/pages/LoginPage.jsx` — citizen login.
+- `src/pages/RegisterPage.jsx` — citizen registration.
+- `src/pages/VerifyEmailPage.jsx` — email verification instructions.
+- `src/pages/ContactPage.jsx` / `FAQPage.jsx` / `AboutPage.jsx` — information pages.
+- `src/pages/NotFound.jsx` — fallback for unknown routes.
+
+### Shared components
+
+- `src/components/Header.jsx` — Bootstrap navigation and login controls.
+- `src/components/Footer.jsx` — site footer and contact details.
+- `src/components/BrandLogo.jsx` — logo display with fallback.
+- `src/components/ProtectedRoute.jsx` — prevents unauthorized route access.
+- `src/components/StatusBadge.jsx` — visual application status.
+- `src/components/LanguageSwitcher.jsx` — changes Marathi, Hindi, or English.
+- `src/components/ThemeSwitcher.jsx` — changes the app appearance.
+
+### Context providers
+
+- `src/contexts/AuthContext.jsx` — login, logout, registration, current user, role, suspension, and profile.
+- `src/contexts/ServiceCatalogContext.jsx` — loads and manages services.
+- `src/contexts/ApplicationContext.jsx` — creates and reads applications.
+- `src/contexts/ThemeContext.jsx` — light/dark/system theme state.
+- `src/i18n/LanguageContext.jsx` — current language and translated text.
+
+## Database structure
+
+The main database objects are:
+
+- `services` — service title, description, documents, fee, payment setup, and dynamic form fields.
+- `service_applications` — citizen information, tracking code, status, documents, and payment details.
+- `user_profiles` — profile information, role, and active/suspended status.
+- `application-documents` — Supabase Storage bucket for uploaded documents and proofs.
+
+Application statuses are:
+
+```text
+submitted -> received -> processing -> ready -> completed
+```
+
+## Setup instructions
+
+### Requirements
+
+- Node.js 20 or later
+- npm
+- A Supabase account
+- A Netlify account for deployment
+
+### Install dependencies
+
+```bash
+npm install
+```
+
+### Configure Supabase
+
+1. Create a Supabase project.
+2. Open the Supabase SQL Editor.
+3. Copy everything from `supabase/schema.sql`.
+4. Run it in the SQL Editor.
+5. Copy the project URL and anonymous/public key.
+6. Create `.env` from `.env.example`.
 
 ```env
 VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
@@ -73,112 +152,53 @@ VITE_ADMIN_EMAILS=admin@example.com
 VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/YOUR_FORM_ID
 ```
 
-3. Replace `admin@example.com` with real admin emails (comma-separated if many).
+Comma-separated emails can be used for multiple administrators:
 
-Example:
 ```env
 VITE_ADMIN_EMAILS=admin1@dayawan.in,admin2@dayawan.in
 ```
 
----
-
-## 5) Start the app locally
+### Start the project
 
 ```bash
 npm run dev
 ```
 
-Then open the shown URL in browser (usually `http://localhost:5173`).
+Open the URL printed by Vite, usually `http://localhost:8080`.
 
----
-
-## 6) Admin panel and service management
-
-Admin access is controlled by:
-- `VITE_ADMIN_EMAILS` in `.env`
-- and/or user role in Supabase JWT metadata (`role: admin`)
-
-Admin panel capabilities:
-- Update service title/description/details
-- Update required documents and service charges
-- Configure payment readiness (`none` / `stripe` / `razorpay` / `manual_qr`) and upload QR image directly from device
-- Create/edit service-specific form fields used on “Apply” page
-- Update application lifecycle status
-- Manage users (edit details, role, suspension)
-- View uploaded application documents from admin queue
-
-For simple setup, keep admin emails in `.env` and use the bootstrap admin account.
-
----
-
-## Manual update needed for existing Supabase projects
-
-If your Supabase project was already running before this update, run the following SQL once in Supabase SQL Editor (this is already included in `supabase/schema.sql` for fresh setups):
-
-```sql
-alter table public.services
-  drop constraint if exists services_fee_amount_integer_check,
-  add constraint services_fee_amount_integer_check check (fee_amount >= 0 and fee_amount = trunc(fee_amount)) not valid;
-```
-
-This keeps existing rows untouched and blocks new/updated decimal service charges (only whole numbers like 100, 250 are accepted).
-
----
-
-## 7) Production deployment (Netlify)
-
-This project already has `netlify.toml`.
-
-1. Push code to GitHub
-2. Connect repository in Netlify
-3. Build command: `npm run build`
-4. Publish directory: `dist`
-5. Add Netlify environment variables:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-   - `VITE_ADMIN_EMAILS`
-   - `VITE_FORMSPREE_ENDPOINT`
-6. Deploy
-
-SPA redirects are already configured for React routes.
-
----
-
-## 8) Verification checklist (must pass before going live)
-
-Run:
+### Test and build
 
 ```bash
 npm test
 npm run build
+npm run preview
 ```
 
-Then manually verify:
-- User registration and login work
-- Service application creates a tracking code after form + document + dummy payment
-- Tracking page finds that code
-- Dashboard shows user’s own applications
-- Admin account can open `/admin` and manage services + update status
+## Interview explanation
 
----
+Use this short explanation:
 
-## 9) Current architecture
+> “This is a full-stack React village service portal. The frontend is built in JavaScript using React, Bootstrap, and Bootstrap Icons. React Router handles navigation, while React Context shares authentication and application state. Supabase provides authentication, PostgreSQL database storage, file storage, and role-based security. Citizens can register, apply for services, upload documents, make payment records, and track applications. Administrators can manage services, applications, users, and statuses. The project is deployed as a Netlify single-page application.”
 
-- **Frontend**: React + TypeScript + Vite + Tailwind
-- **Backend**: Supabase Auth + Postgres (`service_applications` table)
-- **Production hosting**: Netlify
+## Feature checklist
 
-When Supabase env vars are missing, the app still opens in demo mode using local browser storage.
+- Multi-language interface
+- Responsive Bootstrap layout
+- Login and registration
+- Role-based citizen/admin access
+- Dynamic service application forms
+- Document uploads
+- Payment information
+- Public tracking code
+- Citizen dashboard
+- Admin service management
+- Admin application and user management
+- Demo mode when Supabase is not configured
 
----
+## Security notes
 
-## 10) Common issues
-
-### “Service not available” on login/register
-Your `.env` file is missing or incorrect. Recheck Supabase URL and anon key.
-
-### Applications are not saving in backend
-Run `supabase/schema.sql` in Supabase SQL Editor and ensure the table/policies exist.
-
-### Admin page redirects to dashboard
-Add your email to `VITE_ADMIN_EMAILS`, restart app, and login again.
+- Never expose the Supabase service-role key in the frontend.
+- The frontend uses only the Supabase anonymous/public key.
+- Supabase Row Level Security should protect citizen and administrator data.
+- Create administrator accounts through Supabase Authentication and use unique production passwords.
+- Verify environment variables before deployment.
