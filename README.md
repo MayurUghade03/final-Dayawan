@@ -138,19 +138,41 @@ npm install
 
 ### Configure Supabase
 
-1. Create a Supabase project.
-2. Open the Supabase SQL Editor.
-3. Copy everything from `supabase/schema.sql`.
-4. Run it in the SQL Editor.
-5. Copy the project URL and anonymous/public key.
-6. Create `.env` from `.env.example`.
+1. Create a Supabase project and wait until its database is ready.
+2. In Supabase, open **SQL Editor → New query**.
+3. Open `supabase/schema.sql` in this project, copy all of it, paste it into the SQL Editor, and click **Run**. This creates the tables, security policies, application document bucket, and starter services. For an existing Supabase project, run the same script to apply its included backward-compatible updates.
+4. Open **Table Editor** and confirm the tables were created, including `services`, `service_applications`, and `user_profiles`. In **Storage**, confirm the `application-documents` bucket exists.
+5. In **Authentication → Providers**, make sure email/password sign-in is enabled.
+6. In **Authentication → URL Configuration**, set the Site URL to your deployed site URL. Add these Redirect URLs (replace with your actual Netlify URL):
 
-```env
-VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-VITE_ADMIN_EMAILS=admin@example.com
-VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/YOUR_FORM_ID
-```
+   ```text
+   http://localhost:8080/verify-email
+   https://YOUR-SITE.netlify.app/verify-email
+   ```
+
+7. Open **Project Settings → API** and copy the Project URL and `anon`/publishable public key.
+8. Copy `.env.example` to `.env` in the project root and fill the values:
+
+   ```env
+   VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
+   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+   VITE_ADMIN_EMAILS=admin@example.com
+   VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/YOUR_FORM_ID
+   ```
+
+9. Create a normal account from the website's Register page. Once it exists, open the Supabase SQL Editor and promote only your own trusted account to administrator:
+
+   ```sql
+   update public.user_profiles
+   set role = 'admin'
+   where email = lower('admin@example.com');
+   ```
+
+   Replace the email with the exact account email you registered. Also set that same email in `VITE_ADMIN_EMAILS` in `.env`, then restart the local app. The profile role grants database access; the environment variable enables admin navigation in the frontend.
+
+10. Start locally with `npm run dev`, then use the printed URL (usually `http://localhost:8080`).
+
+Never put a Supabase service-role/secret key in `.env` for this frontend or in Netlify. The browser uses only the public `anon`/publishable key; Row Level Security policies in the SQL schema protect database records.
 
 Comma-separated emails can be used for multiple administrators:
 
