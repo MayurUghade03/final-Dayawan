@@ -2,7 +2,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { BUILTIN_THEMES, DEFAULT_GLOBAL_THEME_ID, ensureBuiltinThemes, getBuiltinThemeForMode, sanitizeThemeTokens, } from "@/theme/themes";
+import { BUILTIN_THEMES, DEFAULT_GLOBAL_THEME_ID, DEFAULT_LIGHT_THEME_ID, ensureBuiltinThemes, getBuiltinThemeForMode, sanitizeThemeTokens, } from "@/theme/themes";
 const THEME_MODE_STORAGE_KEY = "dayawan_theme_mode";
 const THEME_ID_STORAGE_KEY = "dayawan_theme_id";
 const GLOBAL_THEME_STORAGE_KEY = "dayawan_global_theme_id";
@@ -52,7 +52,7 @@ export function ThemeProvider({ children }) {
         if (activeBySelectedId)
             return activeBySelectedId;
         const activeGlobal = availableThemes.find((theme) => theme.id === globalDefaultThemeId);
-        if (activeGlobal)
+        if (activeGlobal && activeGlobal.id !== DEFAULT_LIGHT_THEME_ID)
             return activeGlobal;
         return getBuiltinThemeForMode(resolvedMode);
     }, [availableThemes, globalDefaultThemeId, resolvedMode, selectedThemeId]);
